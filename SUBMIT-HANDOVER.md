@@ -2,7 +2,39 @@
 
 **Repo:** https://github.com/bangfadli121-arch/best-soccer-game-20261207-entry-v6 (public)
 **Competition:** make.fun `best-soccer-game-20261207-1600` — submit deadline 8 Des 2026 23:00 WIB
-**Status: BUILT + VERIFIED + RETAKE DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+**Status: BUILT + VERIFIED + RETAKE DONE + PLAYER-FIX ROUND DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+
+## Player-fix round (8 Des 2026 ~18:40 WIB — fadli chose option 2, "jalanin dulu")
+
+Wowo reviewed the 4 retake screenshots vs `ref-efootball.jpg` and found 3
+real defects; one fix round was run (1 iteration of 2 allowed):
+
+- **Deltoid balls (FIXED):** the jersey deltoid caps (sphere r=0.088, scale
+  1/1.15/1) read as red balloons on the shoulders at close range — shrunk
+  to r=0.07, flattened scale 0.85/0.75/0.9, tucked to y=-0.045. Verified
+  by zoom crop: shoulders now read as a normal jersey shoulder line.
+- **GOOOL! banner missing in shot 03 (FIXED — root cause found):** the
+  banner DOM was `display:block` but the page runs at ~0.5–1 fps under
+  headless SwiftShader, so every Playwright call takes seconds and the
+  9 s banner auto-hide timer always expired before the screenshot was
+  captured (probe proved it: screenshot CDP call alone took 32 s).
+  Fix: new debug hook `window.__ND.keepBanner()` (clears the 9 s timer;
+  gameplay unchanged — banner still auto-hides after 9 s in real play)
+  + retake calls `reshowGoal()` then `keepBanner()` right before the
+  screenshot. Shot 03 now shows GOOOL! + "GARUDA FC — #9 Rian Pratama,
+  0—1" + confetti with goal, net, scorer, GK and ball all in frame.
+- **Crowd (kept, verified):** bright palette + fill light from round 1 —
+  stands read as a dense crowd mass in all 4 shots, no wash-out.
+- **Face (kept, verified by zoom):** eyes/brows/nose shadow/mouth all
+  readable at close-up; skin roughness jitter per player.
+- **Retake timeouts:** `tests/retake-shots.js` waits bumped 30 s → 120 s
+  (init alone takes ~36 s under SwiftShader; first re-run crashed on the
+  old 30 s timeout — infra flakiness, not a game bug).
+- **Playtest re-run after edits: 20/20 PASS**, 0 console/page errors.
+  Retake re-run: 0 errors, 4 PNGs 1280×720, scorer Rian Pratama #9.
+- Pushed via `github_api.py put-file`: `src/game.js` +
+  `tests/retake-shots.js` + 4 screenshots + this handover; verified with
+  `git fetch origin && git reset --hard origin/main` (HEAD + blob sha below).
 
 ## HEAD (code, verified by playtest)
 
@@ -94,10 +126,13 @@ hook — no sim/gameplay change) and re-verified by looking at each frame:
   (35–37% tinggi layar), suasana malam hangat + bayangan panjang, rumput
   garis potong, LED merah teks putih utuh, crowd massa blur tanpa pin neon.
 - **Masih kurang:** bukan fotoreal — wajah masih lukisan sederhana (mata/
-  alis/bayangan hidung/mulut, tanpa detail kulit halus), lengan dari
-  belakang masih relatif lurus saat idle, rumput di beberapa frame masih
-  agak terang/olive dibanding hijau pekat ref. Stylised human, bukan boneka
-  plastik — ini perbaikan terbesar vs v5.
+  alis/bayangan hidung/mulut, tanpa detail kulit halus) dengan ekspresi agak
+  kaget di close-up; lengan masih kapsul tipis saat idle (sendi siku cuma
+  kebaca dari dekat); shot 01 kebanyakan punggung pemain (framing kickoff);
+  baris depan tribun masih kebaca deret kapsul, massa di belakangnya yang
+  kebaca kerumunan. Stylised human, bukan boneka plastik — ini perbaikan
+  terbesar vs v5. Ronde ke-2 tidak dijalankan: gain marginal vs risiko
+  makan waktu submit (deadline 23:00 WIB).
 
 ## Bugs found & fixed during verification
 
