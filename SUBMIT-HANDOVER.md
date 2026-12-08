@@ -2,7 +2,7 @@
 
 **Repo:** https://github.com/bangfadli121-arch/best-soccer-game-20261207-entry-v6 (public)
 **Competition:** make.fun `best-soccer-game-20261207-1600` — submit deadline 8 Des 2026 23:00 WIB
-**Status: BUILT + VERIFIED. NOT SUBMITTED (per brief — submit is the parent's call).**
+**Status: BUILT + VERIFIED + RETAKE DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
 
 ## HEAD (code, verified by playtest)
 
@@ -11,6 +11,12 @@
   `git fetch origin && git reset --hard origin/main` clean at this HEAD.)
 - This handover file itself is pushed as a later commit; the game code HEAD
   above is the exact code that passed the 20/20 playtest below.
+- **Retake (8 Des 2026 ~17:30 WIB, fadli approved steps 1–3):** `src/game.js`
+  crowdTexture brightened (base `#171c2a`→`#252c3d`, palette brightened —
+  stands now read as a crowd mass, NOT wash-out, no revert needed) +
+  `tests/retake-shots.js` (new) + all 4 screenshots re-staged and re-pushed.
+  See "Retake" section below. Code HEAD after retake push is verified by
+  `git fetch origin && git reset --hard origin/main` + blob sha (see below).
 
 ## What was built (from scratch — no v1–v5 code opened or copied)
 
@@ -47,6 +53,38 @@ match, sim 2D terpisah dari render, WebGL + Three.js r160 vendored locally
   `ref-efootball.jpg`): `01-kickoff.png`, `02-gameplay.png` (close-up, wajah
   kelihatan, celana dua kaki, kaos kaki bergaris), `03-goal.png` (banner
   GOOOL! + confetti + nama pencetak gol), `04-fulltime.png` (panel statistik).
+
+## Retake (8 Des 2026 ~17:30 WIB — fadli approved "1 2 3")
+
+The 4 screenshots from the first build had staging defects (01 was the menu
+overlay, 03 had the scorer small at the edge with ball/goal out of frame,
+04 was empty grass). A retake agent re-staged all 4 via
+`tests/retake-shots.js` (staging only, through the existing `window.__ND`
+hook — no sim/gameplay change) and re-verified by looking at each frame:
+
+- **Playtest re-run after the crowd edit: 20/20 PASS**, 0 console/page
+  errors (`node tests/playtest.js`, server 127.0.0.1:8471).
+- **Retake run: 0 console/page errors**, all 4 PNGs 1280×720.
+- **01-kickoff (v2): FIXED** — frozen at t≈0.25 s, kickoff formation at the
+  centre circle, ball at the carrier's feet, 4 players + LED board in frame,
+  no menu, no empty grass.
+- **02-gameplay: unchanged staging** (approved shot), fraction 0.349.
+- **03-goal (v2): FIXED** — banner GOOOL! + confetti + "GARUDA FC — #9 Rian
+  Pratama, 0—1" with NO pause-text overlap; ball visible at the goal line,
+  scorer facing the camera, GK + mate (#8) + defender in frame. Root cause
+  of v1: the near-side (z>0) cluster sat ~35° off the broadcast camera axis
+  (camera looks at 0.75×ball.x), outside the 32.5° half-FOV — v2 stages the
+  whole cluster on the far side (z<0), where the frustum is wider.
+- **04-fulltime (v2): FIXED** — panel + stats + MAIN LAGI + confetti with
+  5 players visible (3 left of the panel, 2 right). Root cause of v1:
+  `skipToEnd()` leaves the ball wherever the sim ends, so the camera was
+  not on the old goal cluster — v2 re-stages the ball at (-6, 0), lets the
+  camera settle, then places the players.
+- **Crowd (step 3): kept, NOT reverted** — base `#252c3d` + brighter palette
+  reads as a crowd mass now; no wash-out in any shot.
+- Pushed via `github_api.py put-file`: 4 screenshots + `src/game.js` +
+  `tests/retake-shots.js` + this handover; verified with
+  `git fetch origin && git reset --hard origin/main` (HEAD + blob sha below).
 
 ## Honest visual assessment vs ref-efootball
 
