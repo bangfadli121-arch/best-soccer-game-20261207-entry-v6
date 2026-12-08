@@ -60,8 +60,8 @@ function pngSize(fp) {
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   page.on('pageerror', e => errs.push('page: ' + String(e)));
 
-  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'load', timeout: 30000 });
-  await page.waitForFunction(() => window.__ND && window.__ND.playerCount() === 10, null, { timeout: 30000 });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'load', timeout: 120000 });
+  await page.waitForFunction(() => window.__ND && window.__ND.playerCount() === 10, null, { timeout: 120000 });
   await page.waitForTimeout(2000);
 
   // ---------- 01: REAL kickoff gameplay (menu dismissed programmatically) ----------
@@ -70,7 +70,7 @@ function pngSize(fp) {
   // t=5.5 and got an empty field). Pause-note is hidden via DOM so it does
   // not cover the frame; the camera keeps settling while paused.
   await page.evaluate(() => { window.__ND.reset(20261208); window.__ND.start(); });
-  await page.waitForFunction(() => window.__ND.match.time > 0.25, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__ND.match.time > 0.25, null, { timeout: 120000 });
   await page.keyboard.press('p');
   await page.evaluate(() => document.getElementById('pause-note').classList.add('hidden'));
   await page.waitForTimeout(1500); // camera settles on the centre circle
@@ -88,9 +88,9 @@ function pngSize(fp) {
 
   // ---------- 03: goal — scorer + ball + goal in frame ----------
   await page.evaluate(() => { window.__ND.reset(11); window.__ND.start(); });
-  await page.waitForFunction(() => window.__ND.match.time > 0.5, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__ND.match.time > 0.5, null, { timeout: 120000 });
   await page.evaluate(() => window.__ND.forceGoal(1)); // GARUDA scores at the -x goal
-  await page.waitForFunction(() => window.__ND.match.score[0] + window.__ND.match.score[1] >= 1, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__ND.match.score[0] + window.__ND.match.score[1] >= 1, null, { timeout: 120000 });
   await page.keyboard.press('p'); // freeze the sim so the staged pose holds
   await page.evaluate(() => document.getElementById('pause-note').classList.add('hidden')); // keep JEDA text out of the shot
   await page.waitForTimeout(300);
@@ -102,24 +102,27 @@ function pngSize(fp) {
     const mate = find(1, 'MF');
     const gk = find(0, 'GK');
     const df = find(0, 'DF');
-    // v2 staging (camera math: the broadcast camera looks at 0.75*ball.x, so a
-    // ball on the NEAR side (z>0) sits ~35 deg off-axis and falls out of the
-    // 32.5 deg half-FOV; the FAR side (z<0) is deeper, the frustum is wider,
-    // and the cluster lands in the left-centre of the frame with the goal
-    // post still at the left edge). Ball just in front of the goal mouth.
-    m.ball.x = -26; m.ball.z = -2.5; m.ball.vx = 0; m.ball.vz = 0; m.carrier = null;
+    // v3 staging (player-fix round): the v2 cluster sat 4-6 m in front of the
+    // goal, so the posts fell outside the 32.5 deg half-FOV. Now the ball is
+    // 0.6 m in front of the goal line (x=-30) and the camera pulls back to
+    // dist 11.5 / height 3.4 via setCam, so the NEAR post + crossbar + net
+    // corner + ball + scorer all land in frame (far post stays out, as in a
+    // real broadcast goal replay).
+    m.ball.x = -30.6; m.ball.z = -1.2; m.ball.vx = 0; m.ball.vz = 0; m.carrier = null;
     // Scorer celebrating next to the ball, turned toward the camera (facing -PI/2).
-    if (scorer) { scorer.x = -24; scorer.z = -1.5; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.3; scorer.runPhase = 1.0; }
+    if (scorer) { scorer.x = -29.2; scorer.z = -0.2; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.3; scorer.runPhase = 1.0; }
     // Teammate running in to celebrate.
-    if (mate) { mate.x = -21.5; mate.z = 0.5; mate.vx = 0; mate.vz = 0; mate.facing = Math.PI * 0.78; mate.runPhase = 2.2; }
-    // Beaten GK near the goal line (far side, so he stays in frame).
-    if (gk) { gk.x = -27.5; gk.z = -2; gk.vx = 0; gk.vz = 0; gk.facing = -Math.PI / 2; gk.runPhase = 0.4; }
-    if (df) { df.x = -20; df.z = 2; df.vx = 0; df.vz = 0; df.facing = Math.PI; df.runPhase = 1.6; }
+    if (mate) { mate.x = -27.6; mate.z = 1.4; mate.vx = 0; mate.vz = 0; mate.facing = Math.PI * 0.78; mate.runPhase = 2.2; }
+    // Beaten GK next to the near post.
+    if (gk) { gk.x = -31.6; gk.z = -2.6; gk.vx = 0; gk.vz = 0; gk.facing = -Math.PI / 2; gk.runPhase = 0.4; }
+    if (df) { df.x = -25.5; df.z = 2.2; df.vx = 0; df.vz = 0; df.facing = Math.PI; df.runPhase = 1.6; }
   });
-  await page.waitForTimeout(3000); // let the broadcast camera settle on the staged ball
+  await page.evaluate(() => window.__ND.setCam({ dist: 11.5, height: 3.4 }));
+  await page.waitForTimeout(3000); // let the pulled-back camera settle on the staged ball
   await page.evaluate(() => window.__ND.reshowGoal()); // banner + confetti
-  await page.waitForTimeout(1200);
+  await page.evaluate(() => window.__ND.keepBanner()); // matikan timer 9 detik: screenshot SwiftShader lambat
   await page.screenshot({ path: path.join(SHOT, '03-goal.png') });
+  await page.evaluate(() => window.__ND.setCam(null)); // restore broadcast cam for shot 04
   console.log('03-goal saved — score:',
     await page.evaluate(() => JSON.stringify(window.__ND.match.score)),
     '| scorer:', await page.evaluate(() => JSON.stringify(window.__ND.match.scorer)));
@@ -127,7 +130,7 @@ function pngSize(fp) {
   // ---------- 04: full-time panel with players visible in the background ----------
   await page.keyboard.press('p'); // unpause so skipToEnd can complete the match
   await page.evaluate(() => window.__ND.skipToEnd());
-  await page.waitForFunction(() => !document.getElementById('fulltime').classList.contains('hidden'), null, { timeout: 30000 });
+  await page.waitForFunction(() => !document.getElementById('fulltime').classList.contains('hidden'), null, { timeout: 120000 });
   // v2 staging: the ball ends wherever the sim leaves it after skipToEnd, so
   // the camera was NOT on the old goal cluster — re-stage the ball first at
   // (-6, 0) and let the camera settle on it, then place players around it.
