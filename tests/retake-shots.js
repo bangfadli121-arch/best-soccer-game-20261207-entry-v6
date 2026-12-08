@@ -82,7 +82,7 @@ function pngSize(fp) {
     if (fw1) fw1.facing = -Math.PI / 2 - 0.3;
   });
   await page.waitForTimeout(1500); // camera settles on the centre circle
-  await page.screenshot({ path: path.join(SHOT, '01-kickoff.png') });
+  await page.screenshot({ path: path.join(SHOT, '01-kickoff.png'), timeout: 120000 });
   console.log('01-kickoff saved — overlay hidden:',
     await page.evaluate(() => document.getElementById('start-overlay').classList.contains('hidden')),
     '| t=', await page.evaluate(() => window.__ND.match.time.toFixed(1)));
@@ -90,7 +90,7 @@ function pngSize(fp) {
   // ---------- 02: hero close-up, identical staging to the approved shot ----------
   await page.evaluate(() => window.__ND.stageShot());
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: path.join(SHOT, '02-gameplay.png') });
+  await page.screenshot({ path: path.join(SHOT, '02-gameplay.png'), timeout: 120000 });
   console.log('02-gameplay saved — fraction:',
     await page.evaluate(() => window.__ND.screenFraction().toFixed(3)));
 
@@ -116,20 +116,25 @@ function pngSize(fp) {
     // dist 11.5 / height 3.4 via setCam, so the NEAR post + crossbar + net
     // corner + ball + scorer all land in frame (far post stays out, as in a
     // real broadcast goal replay).
-    m.ball.x = -30.6; m.ball.z = -1.2; m.ball.vx = 0; m.ball.vz = 0; m.carrier = null;
-    // Scorer celebrating next to the ball, turned toward the camera (facing -PI/2).
-    if (scorer) { scorer.x = -28.6; scorer.z = 0.8; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.3; scorer.runPhase = 1.0; }
-    // Teammate running in to celebrate.
-    if (mate) { mate.x = -27.6; mate.z = 1.4; mate.vx = 0; mate.vz = 0; mate.facing = Math.PI * 0.78; mate.runPhase = 2.2; }
-    // Beaten GK next to the near post.
-    if (gk) { gk.x = -31.6; gk.z = -2.6; gk.vx = 0; gk.vz = 0; gk.facing = -Math.PI / 2; gk.runPhase = 0.4; }
-    if (df) { df.x = -25.5; df.z = 2.2; df.vx = 0; df.vz = 0; df.facing = Math.PI; df.runPhase = 1.6; }
+    // ITERATION 3 staging: iteration 2 still put the scorer 63% toward the
+    // frame edge (focus = ball*0.75, goal line is 6.75 m past focus). The
+    // scorer must celebrate 7 m IN FRONT of the goal, running toward the
+    // camera — like a real goal celebration — so he lands centre-left and
+    // ~28% of frame height. Ball stays in the net (visible at the left edge).
+    m.ball.x = -31.0; m.ball.z = 0; m.ball.vx = 0; m.ball.vz = 0; m.carrier = null;
+    // Scorer celebrating toward the camera, arms up (celebrate pose from reshowGoal).
+    if (scorer) { scorer.x = -24.0; scorer.z = 2.5; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.1; scorer.runPhase = 1.0; }
+    // Teammate running in toward the scorer (kept smaller/farther than him).
+    if (mate) { mate.x = -25.5; mate.z = 0.5; mate.vx = 0; mate.vz = 0; mate.facing = -0.93; mate.runPhase = 2.2; }
+    // Beaten GK next to the far post.
+    if (gk) { gk.x = -31.5; gk.z = -2.2; gk.vx = 0; gk.vz = 0; gk.facing = -Math.PI / 2; gk.runPhase = 0.4; }
+    if (df) { df.x = -22.0; df.z = -1.8; df.vx = 0; df.vz = 0; df.facing = Math.PI; df.runPhase = 1.6; }
   });
-  await page.evaluate(() => window.__ND.setCam({ dist: 10.5, height: 3.0 }));
+  await page.evaluate(() => window.__ND.setCam({ dist: 10, height: 2.6 }));
   await page.waitForTimeout(3000); // let the pulled-back camera settle on the staged ball
   await page.evaluate(() => window.__ND.reshowGoal()); // banner + confetti
   await page.evaluate(() => window.__ND.keepBanner()); // matikan timer 9 detik: screenshot SwiftShader lambat
-  await page.screenshot({ path: path.join(SHOT, '03-goal.png') });
+  await page.screenshot({ path: path.join(SHOT, '03-goal.png'), timeout: 120000 });
   await page.evaluate(() => window.__ND.setCam(null)); // restore broadcast cam for shot 04
   console.log('03-goal saved — score:',
     await page.evaluate(() => JSON.stringify(window.__ND.match.score)),
@@ -162,7 +167,7 @@ function pngSize(fp) {
     const df0 = find(0, 'DF'); if (df0) { df0.x = -1; df0.z = -1.5; df0.vx = 0; df0.vz = 0; df0.facing = Math.PI; df0.runPhase = 1.8; }
   });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(SHOT, '04-fulltime.png') });
+  await page.screenshot({ path: path.join(SHOT, '04-fulltime.png'), timeout: 120000 });
   console.log('04-fulltime saved — over:', await page.evaluate(() => window.__ND.match.over));
 
   // ---------- verify ----------
