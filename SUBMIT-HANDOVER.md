@@ -2,7 +2,72 @@
 
 **Repo:** https://github.com/bangfadli121-arch/best-soccer-game-20261207-entry-v6 (public)
 **Competition:** make.fun `best-soccer-game-20261207-1600` — submit deadline 8 Des 2026 23:00 WIB
-**Status: BUILT + VERIFIED + RETAKE DONE + PLAYER-FIX ROUND 1 + ROUND 2 DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+**Status: BUILT + VERIFIED + RETAKE DONE + PLAYER REBUILD TOTAL DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+
+## TOTAL PLAYER REBUILD (8 Des 2026 ~19:32–20:05 WIB — fadli rejected round 2: "sumpah dah jelek bngt", "padahal bola gini paling banyak game nya")
+
+Fadli's point: soccer is the most-made game genre — just copy how real
+soccer games build players. This round REBUILT the player from scratch
+instead of polishing the doll again (3 iterations, all in `src/game.js` +
+`tests/retake-shots.js` only; `sim.js` untouched).
+
+**Iteration 1 — full rebuild:** face texture redone (eyes 30px goggles →
+14×7 natural eyes, iris 4.5, thin short brows, soft nose wedge, small
+mouth, cheek blobs removed); skin de-oranged render-side (SKIN_REMAP, 6
+tones); skull smaller/rounder (r 0.092→0.088, scale y 1.30→1.18), nose
+smaller; hair cap moved back (theta 0.30π, sits on the crown, never a
+forehead helmet) + blonde/brown render-side variation; torso slimmed
+(chest 0.175→0.145, waist taper clear, scale x 1.35→1.28) + back number
+plate made FLUSH (old plate stuck out 5 cm like a separate shell);
+arms rebuilt slim (upper r 0.10→0.058, forearm 0.082→0.048, no bicep
+balloon, deltoid flattened r 0.058, jersey sleeve over the shoulder,
+shorter limbs — wrist now reaches mid-thigh, not the knee); legs slimmed
+(thigh 0.095→0.078, calf 0.08→0.062); GK kit green (reads instantly);
+elbows hang naturally (−1.15→−0.55); celebration adds a jump;
+crowd rebuilt (instanced capsules = pills → 2000 heads + 2000 shoulders +
+380 raised arms, rows on all 4 stands, skin/shirt palettes); crowd
+texture brightened (heads + shirts, not noise dots); lighting brightened
+(hemi 0.52→0.75, dir 1.6→1.9, fill 0.7→0.9, exposure 1.06→1.18, floods
+1800→2400, grass base brighter). Shot 03 re-staged (ball IN the net,
+scorer clear of the post, cam 8.5/2.4). Playtest 20/20, retake 0 errors.
+Wowo's review of iteration 1: crowd FIXED (reads as a real crowd),
+lighting/skin/eyes FIXED — BUT fringe read as a headband, brows merged
+into a dark band, forearms still jutted like sticks, sleeve caps read as
+handles, and shot 03 STILL hid the scorer behind the near post (camera
+focus = ball×0.75, goal line 6.75 m past focus).
+
+**Iteration 2 — targeted fixes:** fringe tufts REMOVED (hair cap forms the
+hairline); brows shortened + lightened, lid lines removed; elbow
+−0.55→−0.40, shoulder forward tilt 0.12→0.05; shoulders inward
+(±0.20→±0.185, flush with torso), deltoid/sleeve smaller; torso slimmer
++ folds stronger. Shot 03 re-staged AGAIN (scorer between goal and camera).
+Playtest 20/20, retake 0 errors. Wowo's review: shot 03 scorer STILL at
+63% toward the frame edge (small, half behind the post) — the focus math
+was the problem, not the staging distance.
+
+**Iteration 3 — shot 03 root fix:** scorer celebrates 7 m IN FRONT of the
+goal, running toward the camera (like a real celebration) — lands
+centre-left, ~28% of frame height, both arms up, ball visible in the net
+at the left edge, GK green in goal. Jersey front text shrunk (44→30px) so
+it no longer wraps onto players' backs. Retake run 1 crashed on a
+screenshot TimeoutError (SwiftShader slowness, heavier crowd scene) —
+fixed by `timeout: 120000` on all 4 screenshot calls + killing orphan
+Chromium processes; re-run clean. **Playtest re-run: 20/20 PASS**, 0
+console/page errors. **Retake re-run: 0 errors**, 4 PNGs 1280×720, scorer
+Rian Pratama #9, score [0,1].
+**Honest verdict (wowo viewed all 4 final shots vs Sociable Soccer):**
+the grotesque doll signals are GONE — no goggles, no orange plastic, no
+sausage arms, no pill crowd, no murky darkness, scorer big + celebrating
++ ball in net. BUT the players are still simple stylised low-poly
+footballers, NOT Sociable-level: faces are blank eggs at broadcast
+distance, torsos are smooth barrels, idle poses are stiff. The stadium,
+crowd, lighting, ball and presentation (banner/confetti/panel) are
+genuinely good. **Layak submit as a clean stylised entry** — presentable,
+no longer "jelek bngt" — but it will not win on player-model beauty.
+Fadli decides.
+- Pushed via `github_api.py put-file`: `src/game.js` +
+  `tests/retake-shots.js` + 4 screenshots + this handover; verified with
+  `git fetch origin && git reset --hard origin/main` (HEAD + blob sha below).
 
 ## Player-fix round 2 (8 Des 2026 ~19:00–19:30 WIB — fadli approved "gas" + "semua gua acc selagi menghasilkan duit")
 
