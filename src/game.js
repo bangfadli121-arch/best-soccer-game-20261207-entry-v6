@@ -158,9 +158,9 @@ function grassTexture() {
 
 function crowdTexture() {
   return canvasTex(1024, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#171c2a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#252c3d'; ctx.fillRect(0, 0, w, h);
     // dense muted crowd dots — mass, never neon pins
-    const palette = ['#5a606e', '#6b5f52', '#7a6a58', '#4a5468', '#74584e', '#5d5266', '#55606e', '#8a7a62'];
+    const palette = ['#8a93a5', '#9a8d7a', '#a89a80', '#7a88a0', '#a08070', '#8d8098', '#8590a3', '#b3a888'];
     for (let i = 0; i < 5200; i++) {
       ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
       const x = Math.random() * w, y = Math.random() * h;
