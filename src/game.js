@@ -6,7 +6,7 @@ import { createMatch, step, nearestToBall, humanKick, FIELD, TEAM_NAMES } from '
 
 const $ = id => document.getElementById(id);
 const TEAM_COLOR = [0xb00018, 0x0a4fd6];       // RIMBA red / GARUDA blue
-const TEAM_COLOR_CSS = ['#b00018', '#0a4fd6'];
+const TEAM_COLOR_CSS = ['#c8102e', '#0a5ae0'];
 const SHORTS_COLOR = [0xffffff, 0x0a1e46];
 const SOCK_COLOR = [0xb00018, 0x0a4fd6];
 
@@ -33,9 +33,9 @@ function skinTexture(tone) {
   return canvasTex(128, 128, (ctx, w, h) => {
     ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
     // subtle mottling so skin is never one flat plastic orange
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,220,180,0.06)';
-      ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 0, 7); ctx.fill();
+    for (let i = 0; i < 500; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.03)' : 'rgba(255,220,180,0.04)';
+      ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 0, 7); ctx.fill();
     }
     // faint cheek warmth
     const g = ctx.createRadialGradient(30, 70, 4, 30, 70, 40);
@@ -50,42 +50,46 @@ function faceTexture(tone, style) {
   return canvasTex(256, 256, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
-    noiseOver(ctx, w, h, 500, 0.05, false);
+    noiseOver(ctx, w, h, 300, 0.03, false);
     // soft shading: darker at edges, warm light from upper left
     const g = ctx.createRadialGradient(90, 60, 10, 128, 128, 190);
     g.addColorStop(0, 'rgba(255,235,200,0.20)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     // nose: shadow + highlight ridge (strong, reads at broadcast distance)
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath(); ctx.moveTo(128, 106); ctx.lineTo(118, 158); ctx.lineTo(138, 158); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,230,200,0.35)';
+    ctx.fillStyle = 'rgba(255,230,200,0.45)';
     ctx.beginPath(); ctx.moveTo(130, 104); ctx.lineTo(125, 150); ctx.lineTo(135, 150); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath(); ctx.ellipse(121, 162, 6.5, 4.5, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(135, 162, 6.5, 4.5, 0, 0, 7); ctx.fill();
-    // eyes — BIG: at 5-7 m a 15px eye is 4px on screen, invisible. 21px reads.
+    // cheekbone shadows: soft shading under the cheekbones
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath(); ctx.ellipse(70, 150, 14, 8, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(186, 150, 14, 8, 0, 0, 7); ctx.fill();
+    // eyes — BIG: at 5-7 m a 15px eye is 4px on screen, invisible. 30px reads.
     for (const ex of [92, 164]) {
       ctx.fillStyle = '#f5efe6';
-      ctx.beginPath(); ctx.ellipse(ex, 94, 21, 11, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ex, 94, 30, 15, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#2a1a0e';
       ctx.beginPath(); ctx.arc(ex, 94, 9, 0, 7); ctx.fill();
       ctx.fillStyle = '#000';
       ctx.beginPath(); ctx.arc(ex, 94, 4.5, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath(); ctx.arc(ex + 3, 91, 2.4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + 4, 90, 3, 0, 7); ctx.fill();
       // upper lid line
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(ex - 21, 90); ctx.quadraticCurveTo(ex, 80, ex + 21, 90); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(ex - 30, 90); ctx.quadraticCurveTo(ex, 80, ex + 30, 90); ctx.stroke();
     }
     // brows (style varies) — thick, high contrast
-    ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.lineWidth = style === 'spiky' ? 8 : 7; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(70, 72); ctx.quadraticCurveTo(92, 62, 114, 71); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(142, 71); ctx.quadraticCurveTo(164, 62, 186, 72); ctx.stroke();
+    ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.lineWidth = style === 'spiky' ? 10 : 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(70, 73); ctx.quadraticCurveTo(92, 63, 114, 72); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(142, 72); ctx.quadraticCurveTo(164, 63, 186, 73); ctx.stroke();
     // mouth — wide, dark, reads at distance
-    ctx.strokeStyle = 'rgba(90,30,20,0.95)'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(106, 196); ctx.quadraticCurveTo(128, 204, 150, 196); ctx.stroke();
-    ctx.fillStyle = 'rgba(120,40,28,0.65)';
-    ctx.beginPath(); ctx.moveTo(106, 196); ctx.quadraticCurveTo(128, 212, 150, 196); ctx.quadraticCurveTo(128, 201, 106, 196); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,30,20,0.95)'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(96, 196); ctx.quadraticCurveTo(128, 204, 160, 196); ctx.stroke();
+    ctx.fillStyle = 'rgba(120,40,28,0.8)';
+    ctx.beginPath(); ctx.moveTo(96, 196); ctx.quadraticCurveTo(128, 212, 160, 196); ctx.quadraticCurveTo(128, 201, 96, 196); ctx.fill();
     // jaw shading
     const jg = ctx.createLinearGradient(0, 210, 0, 256);
     jg.addColorStop(0, 'rgba(0,0,0,0)'); jg.addColorStop(1, 'rgba(0,0,0,0.18)');
@@ -102,12 +106,16 @@ function jerseyTexture(baseHex, num, isBack) {
       ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
     // cloth folds: soft vertical shading bands
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 12; i++) {
       const x = Math.random() * w;
       const g = ctx.createLinearGradient(x - 18, 0, x + 18, 0);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 18, 0, 36, h);
     }
+    // chest shadow band: gives the torso volume instead of a flat red tube
+    const chest = ctx.createLinearGradient(0, 300, 0, 340);
+    chest.addColorStop(0, 'rgba(0,0,0,0)'); chest.addColorStop(0.5, 'rgba(0,0,0,0.12)'); chest.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = chest; ctx.fillRect(0, 300, w, 40);
     // diagonal sash stripes
     ctx.save(); ctx.globalAlpha = 0.20; ctx.fillStyle = '#ffffff';
     ctx.translate(w / 2, h / 2); ctx.rotate(-0.5);
@@ -117,7 +125,7 @@ function jerseyTexture(baseHex, num, isBack) {
     const cg = ctx.createLinearGradient(0, 0, 0, 46);
     cg.addColorStop(0, 'rgba(0,0,0,0.35)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cg; ctx.fillRect(0, 0, w, 46);
-    ctx.font = 'bold 150px Arial';
+    ctx.font = 'bold 210px Arial';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (isBack) {
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 6;
@@ -220,14 +228,15 @@ function lathe(pts, mat, seg = 14) {
 function buildPlayer(p) {
   const team = p.team;
   const roughJit = ((p.num * 7 + p.team * 3) % 5) * 0.03; // 0..0.12: no two players share the same plastic sheen
-  const skinMat = new THREE.MeshStandardMaterial({ map: skinTexture(p.skin), roughness: 0.58 + roughJit, metalness: 0.0 });
-  const skinMat2 = new THREE.MeshStandardMaterial({ map: skinTexture(p.skin), roughness: 0.66 + roughJit, metalness: 0.0 });
+  const skinMat = new THREE.MeshStandardMaterial({ map: skinTexture(p.skin), roughness: 0.75 + roughJit * 0.5, metalness: 0.0 });
+  const skinMat2 = new THREE.MeshStandardMaterial({ map: skinTexture(p.skin), roughness: 0.80 + roughJit * 0.5, metalness: 0.0 });
   const jerseyFront = new THREE.MeshStandardMaterial({ map: jerseyTexture(TEAM_COLOR_CSS[team], p.num, false), roughness: 0.78 });
   const jerseyBack = new THREE.MeshStandardMaterial({ map: jerseyTexture(TEAM_COLOR_CSS[team], p.num, true), roughness: 0.78 });
   const shortsMat = new THREE.MeshStandardMaterial({ color: SHORTS_COLOR[team], roughness: 0.85 });
   const sockMat = new THREE.MeshStandardMaterial({ color: SOCK_COLOR[team], roughness: 0.8 });
-  const bootMat = new THREE.MeshStandardMaterial({ color: team === 0 ? 0x1a1a1a : 0x8f0f0f, roughness: 0.35, metalness: 0.25 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: p.num % 2 === 0 ? (team === 0 ? 0x1a1a1a : 0x8f0f0f) : (team === 0 ? 0xe8e8e8 : 0x1a1a1a), roughness: 0.35, metalness: 0.25 });
   const hairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.hairColor), roughness: 0.95 });
+  if ((p.num + p.team) % 3 === 0) hairMat.color.lerp(new THREE.Color(0xc8a860), 0.7); // render-side blonde variation
 
   const root = new THREE.Group();
   const body = new THREE.Group(); // bobs / leans
@@ -240,29 +249,29 @@ function buildPlayer(p) {
   torso.position.y = 0.85;
   body.add(torso);
   // back number plate: thin curved panel on the back so the number reads from behind
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.165, 0.34, 16, 1, true, Math.PI * 0.72, Math.PI * 0.56),
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.165, 0.42, 16, 1, true, Math.PI * 0.72, Math.PI * 0.56),
     new THREE.MeshStandardMaterial({ map: jerseyTexture(TEAM_COLOR_CSS[team], p.num, true), roughness: 0.78, side: THREE.DoubleSide }));
   plate.scale.set(1.35, 1, 0.85);
-  plate.position.y = 1.16;
+  plate.position.y = 1.14;
   body.add(plate);
   // collar
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 8, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }));
-  collar.rotation.x = Math.PI / 2; collar.position.y = 1.475; collar.scale.set(1.2, 0.9, 1);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.006, 8, 16), new THREE.MeshStandardMaterial({ color: TEAM_COLOR[team], roughness: 0.7 }));
+  collar.rotation.x = Math.PI / 2; collar.position.y = 1.468; collar.scale.set(1.2, 0.9, 1);
   body.add(collar);
 
   // ---- neck + head ----
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.09, 12), skinMat2);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.09, 12), skinMat2);
   neck.position.y = 1.51; neck.castShadow = true; body.add(neck);
-  const headG = new THREE.Group(); headG.position.y = 1.665; body.add(headG);
+  const headG = new THREE.Group(); headG.position.y = 1.65; body.add(headG);
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.092, 24, 18), skinMat);
-  skull.scale.set(1, 1.25, 1.05); skull.castShadow = true; headG.add(skull);
+  skull.scale.set(1.06, 1.30, 1.10); skull.castShadow = true; headG.add(skull);
   // jaw/chin taper
   const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), skinMat2);
-  jaw.scale.set(0.95, 0.9, 0.95); jaw.position.set(0, -0.055, 0.012); headG.add(jaw);
+  jaw.scale.set(1.0, 0.9, 1.0); jaw.position.set(0, -0.055, 0.012); headG.add(jaw);
   // painted face: partial sphere slightly proud of the skull, front (+z).
   // NOTE: three.js SphereGeometry phi=PI/2 is +z, so the band must centre there.
   const face = new THREE.Mesh(
-    new THREE.SphereGeometry(0.0945, 24, 18, Math.PI / 2 - 0.85, 1.7, Math.PI * 0.24, Math.PI * 0.52),
+    new THREE.SphereGeometry(0.0995, 24, 18, Math.PI / 2 - 0.85, 1.7, Math.PI * 0.24, Math.PI * 0.52),
     new THREE.MeshStandardMaterial({ map: faceTexture(p.skin, p.hair), transparent: true, roughness: 0.6 }));
   face.scale.set(1, 1.25, 1.05);
   headG.add(face);
@@ -276,15 +285,21 @@ function buildPlayer(p) {
   }
   // hair cap: covers the crown only (theta 0..~68 deg) so the painted face
   // below the hairline stays visible; tilted slightly back.
-  const hairTop = 0.38;
+  const hairTop = 0.34;
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.096, 20, 12, 0, Math.PI * 2, 0, Math.PI * hairTop), hairMat);
   hair.scale.set(1.02, 1.27, 1.07); hair.position.set(0, 0.006, -0.008); hair.rotation.x = p.hair === 'fade' ? -0.18 : -0.15;
   hair.castShadow = true; headG.add(hair);
   if (p.hair === 'mohawk') {
     const strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.16), hairMat);
     strip.position.set(0, 0.115, 0); headG.add(strip);
+  } else if (p.hair === 'short' || p.hair === 'buzz' || p.hair === 'spiky') {
+    // fringe: 3 flat tufts over the forehead so hair reads as volume, not a helmet
+    for (const fx of [-0.05, 0, 0.05]) {
+      const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), hairMat);
+      fringe.scale.set(1, 0.6, 0.8); fringe.position.set(fx, 0.055, 0.078); headG.add(fringe);
+    }
   } else if (p.hair === 'curly') {
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 9; i++) {
       const curl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), hairMat);
       curl.position.set((Math.random() - 0.5) * 0.12, 0.105 + Math.random() * 0.02, (Math.random() - 0.5) * 0.08 - 0.01);
       headG.add(curl);
@@ -300,13 +315,15 @@ function buildPlayer(p) {
   // ---- arms: shoulder pivot -> upper arm lathe -> elbow pivot -> forearm lathe -> hand ----
   function buildArm(side) { // side: -1 left, +1 right
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.215, 1.43, 0);
+    shoulder.position.set(side * 0.225, 1.43, 0);
     // deltoid cap (jersey sleeve over the shoulder): reads as a shoulder joint,
     // not a capsule glued to the torso
-    const delt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10),
+    const delt = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10),
       new THREE.MeshStandardMaterial({ color: TEAM_COLOR[team], roughness: 0.8 }));
     delt.scale.set(0.85, 0.75, 0.9); delt.position.set(0, -0.045, 0); shoulder.add(delt);
-    const upper = lathe([[0.068, 0], [0.082, 0.10], [0.09, 0.20], [0.074, 0.30], [0.06, 0.31]], skinMat, 12);
+    const bicep = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skinMat);
+    bicep.scale.set(1.2, 1, 1); bicep.position.set(0, -0.14, 0.03); shoulder.add(bicep);
+    const upper = lathe([[0.080, 0], [0.095, 0.10], [0.100, 0.20], [0.085, 0.30], [0.070, 0.31]], skinMat, 12);
     upper.position.y = -0.31; // hangs down from pivot
     shoulder.add(upper);
     // sleeve cuff
@@ -314,11 +331,11 @@ function buildPlayer(p) {
       new THREE.MeshStandardMaterial({ color: TEAM_COLOR[team], roughness: 0.8 }));
     sleeve.position.y = -0.06; shoulder.add(sleeve);
     const elbow = new THREE.Group(); elbow.position.y = -0.31; shoulder.add(elbow);
-    const elbowBall = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), skinMat2);
+    const elbowBall = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 8), skinMat2);
     elbow.add(elbowBall);
-    const fore = lathe([[0.064, 0], [0.072, 0.10], [0.076, 0.18], [0.064, 0.27], [0.054, 0.28]], skinMat2, 12);
+    const fore = lathe([[0.072, 0], [0.080, 0.10], [0.082, 0.18], [0.070, 0.27], [0.058, 0.28]], skinMat2, 12);
     fore.position.y = -0.28; elbow.add(fore);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), skinMat2);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skinMat2);
     hand.scale.set(0.8, 1.25, 0.9); hand.position.y = -0.315; elbow.add(hand);
     body.add(shoulder);
     return { shoulder, elbow };
@@ -344,8 +361,12 @@ function buildPlayer(p) {
     }
     // boot: elongated box + toe, pointing +z (forward)
     const boot = new THREE.Group(); boot.position.y = -0.44; knee.add(boot);
-    const bootBody = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.07, 0.24), bootMat);
+    const bootBody = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.27), bootMat);
     bootBody.position.set(0, 0.035, 0.05); bootBody.castShadow = true; boot.add(bootBody);
+    for (const lz of [0.02, 0.08]) {
+      const lace = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.008, 0.02), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }));
+      lace.position.set(0, 0.075, lz); boot.add(lace);
+    }
     const toe = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), bootMat);
     toe.scale.set(1, 0.65, 1.2); toe.position.set(0, 0.03, 0.17); boot.add(toe);
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.015, 0.26), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.6 }));
@@ -361,8 +382,8 @@ function buildPlayer(p) {
     g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   });
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8),
-    new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.28, depthWrite: false }));
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9),
+    new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.35, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.015;
   root.add(blob);
 
@@ -383,14 +404,20 @@ function animatePlayer(mesh, dt, t) {
   // legs
   u.legL.hip.rotation.x = swing;
   u.legR.hip.rotation.x = swing2;
-  u.legL.knee.rotation.x = Math.max(0, -Math.sin(ph + 0.6)) * 0.9 * run + 0.06;
-  u.legR.knee.rotation.x = Math.max(0, -Math.sin(ph + Math.PI + 0.6)) * 0.9 * run + 0.06;
+  u.legL.knee.rotation.x = Math.max(0, -Math.sin(ph + 0.6)) * 0.9 * run + 0.18;
+  u.legR.knee.rotation.x = Math.max(0, -Math.sin(ph + Math.PI + 0.6)) * 0.9 * run + 0.18;
   // arms counter-swing, elbows bent, arms held slightly away from the torso
-  u.armL.shoulder.rotation.x = swing2 * 0.8 + 0.12;
-  u.armR.shoulder.rotation.x = swing * 0.8 + 0.12;
-  u.armL.shoulder.rotation.z = 0.28; u.armR.shoulder.rotation.z = -0.28;
-  u.armL.elbow.rotation.x = -0.9 - run * 0.25;
-  u.armR.elbow.rotation.x = -0.9 - run * 0.25;
+  u.armL.shoulder.rotation.x = swing2 * 0.8 + 0.20;
+  u.armR.shoulder.rotation.x = swing * 0.8 + 0.20;
+  u.armL.shoulder.rotation.z = 0.16; u.armR.shoulder.rotation.z = -0.16;
+  u.armL.elbow.rotation.x = -1.15 - run * 0.2;
+  u.armR.elbow.rotation.x = -1.15 - run * 0.2;
+  // goal celebration: scorer raises both arms (overrides the swing above)
+  if (p.celebrate > 0) {
+    p.celebrate -= dt;
+    u.armL.shoulder.rotation.x = -2.4; u.armR.shoulder.rotation.x = -2.4;
+    u.armL.elbow.rotation.x = -0.4; u.armR.elbow.rotation.x = -0.4;
+  }
   // kick animation overrides kicking leg
   if (p.kickT > 0) {
     const k = p.kickT / 0.45; // 1 -> 0
@@ -400,7 +427,8 @@ function animatePlayer(mesh, dt, t) {
     u.armL.shoulder.rotation.x = -0.9; u.armR.shoulder.rotation.x = 0.6;
   }
   // torso lean + bob
-  u.body.rotation.x = 0.06 + run * 0.12;
+  u.body.rotation.x = 0.12 + run * 0.10;
+  u.headG.rotation.x = 0.08; // head slightly bowed forward, athletic
   u.body.position.y = Math.abs(Math.sin(ph)) * 0.035 * run;
   // head looks toward facing
   u.headG.rotation.y = 0;
@@ -427,7 +455,7 @@ const camera = new THREE.PerspectiveCamera(39.5, window.innerWidth / window.inne
 
 // Lighting: warm night floodlights + long shadows
 scene.add(new THREE.HemisphereLight(0x8fa8c8, 0x1d120b, 0.52));
-const dirLight = new THREE.DirectionalLight(0xffc28a, 1.8);
+const dirLight = new THREE.DirectionalLight(0xffd9b0, 1.6);
 dirLight.position.set(-28, 16, -18);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(LOWFX ? 1024 : 2048, LOWFX ? 1024 : 2048);
@@ -439,7 +467,7 @@ scene.add(dirLight);
 // the far stands, so camera-facing surfaces (faces, far-stand fronts) were
 // lit by hemisphere only and read near-black. This lifts them without
 // killing the night mood (no shadows, warm, moderate intensity).
-const fillLight = new THREE.DirectionalLight(0xffd9a8, 0.85);
+const fillLight = new THREE.DirectionalLight(0xcfd8ff, 0.7);
 fillLight.position.set(10, 20, 36);
 fillLight.target.position.set(0, 0, -12);
 scene.add(fillLight, fillLight.target);
@@ -581,7 +609,7 @@ const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18),
   new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.45 }));
 ballMesh.castShadow = true; scene.add(ballMesh);
 const ballBlob = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5),
-  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
 ballBlob.rotation.x = -Math.PI / 2; ballBlob.position.y = 0.012; scene.add(ballBlob);
 
 // Players
@@ -615,6 +643,10 @@ let bannerTimer = null;
 function showGoal(team) {
   lastGoalTeam = team; lastGoalAt = Date.now();
   const sc = match.scorer;
+  if (sc) {
+    const scorer = match.players.find(p => p.team === sc.team && p.num === sc.num);
+    if (scorer) scorer.celebrate = 3; // render-side only, not a sim rule
+  }
   banner.innerHTML = `<div class="goal-big">GOOOL!</div><div class="goal-sub">${TEAM_NAMES[team]}${sc ? ` — #${sc.num} ${sc.name}` : ''}</div><div class="goal-score">${match.score[0]} — ${match.score[1]}</div>`;
   banner.classList.add('show');
   if (bannerTimer) clearTimeout(bannerTimer);
@@ -705,10 +737,10 @@ function updateCamera(dt) {
   const focusX = match.ball.x * 0.75 + (match.carrier ? match.carrier.x * 0.25 : 0);
   const focusZ = match.ball.z * 0.75 + (match.carrier ? match.carrier.z * 0.25 : 0);
   const ballSpeed = Math.hypot(match.ball.vx, match.ball.vz);
-  const dist = camOverride && camOverride.dist ? camOverride.dist : Math.max(5.8, Math.min(11.5, 6.4 + ballSpeed * 0.12 + Math.abs(focusX) * 0.04));
-  const height = camOverride && camOverride.height ? camOverride.height : 2.6;
+  const dist = camOverride && camOverride.dist ? camOverride.dist : Math.max(5.2, Math.min(11.5, 5.9 + ballSpeed * 0.12 + Math.abs(focusX) * 0.04));
+  const height = camOverride && camOverride.height ? camOverride.height : 2.2;
   const desired = new THREE.Vector3(focusX * 0.85, height, dist);
-  const look = new THREE.Vector3(focusX, 1.05, focusZ * 0.6);
+  const look = new THREE.Vector3(focusX, 1.15, focusZ * 0.6);
   const k = 1 - Math.exp(-dt * 3.2);
   camPos.lerp(desired, k);
   camTarget.lerp(look, k);
