@@ -73,6 +73,14 @@ function pngSize(fp) {
   await page.waitForFunction(() => window.__ND.match.time > 0.25, null, { timeout: 120000 });
   await page.keyboard.press('p');
   await page.evaluate(() => document.getElementById('pause-note').classList.add('hidden'));
+  // P6b: turn the two central forwards toward the camera — kickoff must not be all backs
+  await page.evaluate(() => {
+    const m = window.__ND.match;
+    const fw0 = m.players.find(p => p.team === 0 && p.role === 'FW');
+    const fw1 = m.players.find(p => p.team === 1 && p.role === 'FW');
+    if (fw0) fw0.facing = -Math.PI / 2 + 0.3;
+    if (fw1) fw1.facing = -Math.PI / 2 - 0.3;
+  });
   await page.waitForTimeout(1500); // camera settles on the centre circle
   await page.screenshot({ path: path.join(SHOT, '01-kickoff.png') });
   console.log('01-kickoff saved — overlay hidden:',
@@ -110,14 +118,14 @@ function pngSize(fp) {
     // real broadcast goal replay).
     m.ball.x = -30.6; m.ball.z = -1.2; m.ball.vx = 0; m.ball.vz = 0; m.carrier = null;
     // Scorer celebrating next to the ball, turned toward the camera (facing -PI/2).
-    if (scorer) { scorer.x = -29.2; scorer.z = -0.2; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.3; scorer.runPhase = 1.0; }
+    if (scorer) { scorer.x = -28.6; scorer.z = 0.8; scorer.vx = 0; scorer.vz = 0; scorer.facing = -Math.PI / 2 + 0.3; scorer.runPhase = 1.0; }
     // Teammate running in to celebrate.
     if (mate) { mate.x = -27.6; mate.z = 1.4; mate.vx = 0; mate.vz = 0; mate.facing = Math.PI * 0.78; mate.runPhase = 2.2; }
     // Beaten GK next to the near post.
     if (gk) { gk.x = -31.6; gk.z = -2.6; gk.vx = 0; gk.vz = 0; gk.facing = -Math.PI / 2; gk.runPhase = 0.4; }
     if (df) { df.x = -25.5; df.z = 2.2; df.vx = 0; df.vz = 0; df.facing = Math.PI; df.runPhase = 1.6; }
   });
-  await page.evaluate(() => window.__ND.setCam({ dist: 11.5, height: 3.4 }));
+  await page.evaluate(() => window.__ND.setCam({ dist: 10.5, height: 3.0 }));
   await page.waitForTimeout(3000); // let the pulled-back camera settle on the staged ball
   await page.evaluate(() => window.__ND.reshowGoal()); // banner + confetti
   await page.evaluate(() => window.__ND.keepBanner()); // matikan timer 9 detik: screenshot SwiftShader lambat
