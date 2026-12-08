@@ -2,7 +2,63 @@
 
 **Repo:** https://github.com/bangfadli121-arch/best-soccer-game-20261207-entry-v6 (public)
 **Competition:** make.fun `best-soccer-game-20261207-1600` — submit deadline 8 Des 2026 23:00 WIB
-**Status: BUILT + VERIFIED + RETAKE DONE + PLAYER-FIX ROUND DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+**Status: BUILT + VERIFIED + RETAKE DONE + PLAYER-FIX ROUND 1 + ROUND 2 DONE. NOT SUBMITTED (per brief — submit is the parent's call).**
+
+## Player-fix round 2 (8 Des 2026 ~19:00–19:30 WIB — fadli approved "gas" + "semua gua acc selagi menghasilkan duit")
+
+Fadli rejected the round-1 look ("makin jelek") and ordered: study other
+soccer games. A reference researcher collected 10 gameplay screenshots
+(`entry/refs-new/`, target `sociable-soccer-lowpoly-goal.jpg`) + wrote
+`refs-new/VISUAL-DIRECTION.md`. Key findings: the camera was NOT the main
+problem — the MODEL was (plain oval head, capsule arms without elbows, flat
+orange skin, barrel torso, stiff pose); Sociable Soccer proves low-poly can
+read human (exaggerated face features, always-bent elbows/knees, big back
+numbers, 4+ skin tones, low camera); the thick white collar was a traitor
+(drew the eye to the neck, head read as a mask). Execution followed
+`~/workspace/soccer-v6-round2-plan.md` priorities 1–7 (P8 name labels skipped
+— >20 min, low priority), 2 iterations:
+
+**Iteration 1 (P1–P7):** face features enlarged ~1.5× (eyes 21×11→30×15,
+iris 9→12, brows 7–8→11, mouth wider, cheekbone shadows, nose contrast up);
+collar thinned (tube 0.018→0.006); head slightly bigger; hair fringe tufts
+for short/buzz/spiky + 9 curls + render-side blonde variation; arms
+thickened (upper r 0.09→0.10, forearm 0.076→0.082, bicep ball added,
+elbow 0.056→0.062, hand 0.048→0.055, delt 0.07→0.078); elbows always bent
+(−1.15), shoulders closer (z 0.28→0.16), knees bent idle 0.06→0.18, body
+lean 0.06→0.12, head bowed 0.08; jersey folds stronger (alpha 0.16→0.28,
+12 bands) + chest shadow + number font 150→210px + plate taller (0.34→0.42)
++ boots bigger with laces + odd-number boot colour variation; skin matte
+(roughness 0.58→0.75, 0.66→0.80); lights cooler (dir 0xffc28a 1.8 →
+0xffd9b0 1.6, fill warm 0.85 → cool blue 0xcfd8ff 0.7); camera closer/lower
+(dist base 6.4→5.9, height 2.6→2.2, look y 1.05→1.15); scorer celebration
+(`showGoal` sets `scorer.celebrate = 3`, both arms raised in
+`animatePlayer` — render-side only); shot 01 FWs turned to camera, shot 03
+cam 11.5/3.4 → 10.5/3.0; contact blobs bigger (1.3×0.9, opacity 0.35).
+Playtest 20/20 PASS. Wowo's zoom review of iteration 1 found: faces
+readable + collar fixed + arms bent — BUT skin mottling read as dirt/camo
+print, eyes read as black sunglasses, the white collar ring was STILL
+visible as a necklace, neck too long/thin, and the celebrating scorer was
+hidden behind the goalpost.
+
+**Iteration 2 (targeted fixes):** skin mottling softened hard (dark alpha
+0.08→0.03, arcs 2–8px→1–3px, 900→500; face noise 500→300, 0.05→0.03);
+iris 12→9, pupil 6→4.5, brows 11→9 and slightly higher (no more
+sunglasses/angry merge); collar colour white → jersey colour
+(TEAM_COLOR[team] — the ring is gone); neck thicker (r 0.042→0.052) +
+head lowered 1.665→1.65; shot 03 scorer nudged out from behind the post
+((-29.2,−0.2)→(−28.6,0.8)) so both raised arms are visible.
+**Playtest re-run after iteration 2: 20/20 PASS**, 0 console/page errors.
+Retake re-run: 0 errors, 4 PNGs 1280×720, scorer Rian Pratama #9.
+Wowo viewed all 4 final shots vs Sociable Soccer: skin is smooth and
+varied, faces readable without the sunglasses look, no collar ring, arms
+bent with visible hands, celebration reads (both arms up in shot 03),
+players grounded with firm shadows. Remaining nits (honest): faces are
+still simple/cartoonish at close range (not Sociable-level polish), hair is
+still a simple cap (fringe barely reads), shot 01's right-edge player is
+half out of frame. Stylised humans now, not dolls.
+- Pushed via `github_api.py put-file`: `src/game.js` +
+  `tests/retake-shots.js` + 4 screenshots + this handover; verified with
+  `git fetch origin && git reset --hard origin/main` (HEAD + blob sha below).
 
 ## Player-fix round (8 Des 2026 ~18:40 WIB — fadli chose option 2, "jalanin dulu")
 
@@ -74,10 +130,10 @@ match, sim 2D terpisah dari render, WebGL + Three.js r160 vendored locally
 
 - **Playtest `tests/playtest.js`: 20/20 PASS** — 0 console errors, 0 page
   errors, 0 failed/external requests. Covers: load, canvas, overlay, 10
-  players, nearest-player screen fraction **0.370** (target 0.35–0.50),
-  clock runs, keys, forced goal + banner, pause freezes clock, full-time
-  panel + 4-row stats, restart resets, AI-vs-AI runs, hero close-up
-  fraction 0.349.
+  players, nearest-player screen fraction **0.404** (target 0.35–0.50,
+  re-verified after round-2 edits), clock runs, keys, forced goal + banner,
+  pause freezes clock, full-time panel + 4-row stats, restart resets,
+  AI-vs-AI runs, hero close-up fraction 0.379.
 - **Balance sim, 100 seeds (Node, `runMatch`)**: RIMBA 222 gol vs GARUDA
   258 gol, rata-rata 4,8 gol/match, 15 seri, 0 match tanpa gol. Selisih 36
   dari 480 gol (~7,5%, di dalam noise) — tidak ada bias besar.
@@ -125,14 +181,13 @@ hook — no sim/gameplay change) and re-verified by looking at each frame:
   terpisah dengan celah gelap, bola panel ukuran benar, kamera dekat
   (35–37% tinggi layar), suasana malam hangat + bayangan panjang, rumput
   garis potong, LED merah teks putih utuh, crowd massa blur tanpa pin neon.
-- **Masih kurang:** bukan fotoreal — wajah masih lukisan sederhana (mata/
-  alis/bayangan hidung/mulut, tanpa detail kulit halus) dengan ekspresi agak
-  kaget di close-up; lengan masih kapsul tipis saat idle (sendi siku cuma
-  kebaca dari dekat); shot 01 kebanyakan punggung pemain (framing kickoff);
-  baris depan tribun masih kebaca deret kapsul, massa di belakangnya yang
-  kebaca kerumunan. Stylised human, bukan boneka plastik — ini perbaikan
-  terbesar vs v5. Ronde ke-2 tidak dijalankan: gain marginal vs risiko
-  makan waktu submit (deadline 23:00 WIB).
+- **Masih kurang (setelah ronde 2):** bukan fotoreal — wajah masih kartun
+  sederhana di close-up (mata/alis/mulut kebaca, tapi ekspresi datar dan
+  rambut masih topi sederhana); shot 01 pemain kanan terpotong setengah
+  frame. Stylised humans, bukan boneka — kulit halus bervariasi, wajah
+  kebaca, lengan tertekuk, tidak ada cincin kerah putih, selebrasi gol
+  kebaca (dua lengan terangkat di shot 03). Ini perbaikan terbesar vs v5
+  dan vs ronde 1 (yang kulitnya masih belang kotor + mata kacamata hitam).
 
 ## Bugs found & fixed during verification
 
